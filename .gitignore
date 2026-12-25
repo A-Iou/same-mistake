@@ -1,0 +1,16 @@
+﻿node_modules/
+.next/
+out/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# demo raw takes / audio intermediates (final mp4 + srt are kept)
+demo-recording/*.webm
+demo-recording/*.wav
+demo-recording/voice/
+demo-recording/narration/
+demo-recording/gw-*.log
+.env.local.bak*

@@ -1,0 +1,62 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "cues": [
+    {
+      "key": "intro",
+      "text": "Reviewing wrong answers one at a time teaches almost nothing. The same mistake keeps coming back.",
+      "startMs": 2816,
+      "endMs": 9619
+    },
+    {
+      "key": "first",
+      "text": "I log a shell question from my Linux final, and I tell it I think I just slipped up.",
+      "startMs": 10074,
+      "endMs": 15812
+    },
+    {
+      "key": "firstWait",
+      "text": "The question, my answer and my own guess all go to the model together.",
+      "startMs": 16301,
+      "endMs": 21050
+    },
+    {
+      "key": "firstResult",
+      "text": "It disagrees. This is a boundary condition, not a slip. And it writes down the habit behind it, with the question's details stripped out.",
+      "startMs": 21504,
+      "endMs": 31992
+    },
+    {
+      "key": "second",
+      "text": "Now a recursion question from a different course. I forgot the base case.",
+      "startMs": 32454,
+      "endMs": 38028
+    },
+    {
+      "key": "secondWait",
+      "text": "Each new mistake is compared against everything logged before it.",
+      "startMs": 38498,
+      "endMs": 42532
+    },
+    {
+      "key": "secondResult",
+      "text": "The preset knowledge tree only covers Linux, so it created a node for data structures on the spot.",
+      "startMs": 46373,
+      "endMs": 52871
+    },
+    {
+      "key": "insight",
+      "text": "And this appeared. Not two boundary errors. One root cause, in two different subjects. I act on input without checking that it exists.",
+      "startMs": 57175,
+      "endMs": 68138
+    },
+    {
+      "key": "close",
+      "text": "Everything stays in the browser. No account and no database, because exam mistakes are private.",
+      "startMs": 68600,
+      "endMs": 75833
+    }
+  ]
+}

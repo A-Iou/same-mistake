@@ -1,0 +1,46 @@
+1
+00:00:02,816 --> 00:00:09,619
+Reviewing wrong answers one at a time teaches almost
+nothing. The same mistake keeps coming back.
+
+2
+00:00:10,074 --> 00:00:15,812
+I log a shell question from my Linux final, and I
+tell it I think I just slipped up.
+
+3
+00:00:16,301 --> 00:00:21,050
+The question, my answer and my own guess all go to
+the model together.
+
+4
+00:00:21,504 --> 00:00:31,992
+It disagrees. This is a boundary condition, not a
+slip. And it writes down the habit behind it, with
+the question's details stripped out.
+
+5
+00:00:32,454 --> 00:00:38,028
+Now a recursion question from a different course. I
+forgot the base case.
+
+6
+00:00:38,498 --> 00:00:42,532
+Each new mistake is compared against everything
+logged before it.
+
+7
+00:00:46,373 --> 00:00:52,871
+The preset knowledge tree only covers Linux, so it
+created a node for data structures on the spot.
+
+8
+00:00:57,175 --> 00:01:08,138
+And this appeared. Not two boundary errors. One root
+cause, in two different subjects. I act on input
+without checking that it exists.
+
+9
+00:01:08,600 --> 00:01:15,833
+Everything stays in the browser. No account and no
+database, because exam mistakes are private.

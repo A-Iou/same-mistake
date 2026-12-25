@@ -1,0 +1,43 @@
+{
+  "voice": "Microsoft Zira Desktop",
+  "rate": 0,
+  "gapMs": 450,
+  "lines": [
+    {
+      "key": "intro",
+      "text": "Reviewing wrong answers one at a time teaches almost nothing. The same mistake keeps coming back."
+    },
+    {
+      "key": "first",
+      "text": "I log a shell question from my Linux final, and I tell it I think I just slipped up."
+    },
+    {
+      "key": "firstWait",
+      "text": "The question, my answer and my own guess all go to the model together."
+    },
+    {
+      "key": "firstResult",
+      "text": "It disagrees. This is a boundary condition, not a slip. And it writes down the habit behind it, with the question's details stripped out."
+    },
+    {
+      "key": "second",
+      "text": "Now a recursion question from a different course. I forgot the base case."
+    },
+    {
+      "key": "secondWait",
+      "text": "Each new mistake is compared against everything logged before it."
+    },
+    {
+      "key": "secondResult",
+      "text": "The preset knowledge tree only covers Linux, so it created a node for data structures on the spot."
+    },
+    {
+      "key": "insight",
+      "text": "And this appeared. Not two boundary errors. One root cause, in two different subjects. I act on input without checking that it exists."
+    },
+    {
+      "key": "close",
+      "text": "Everything stays in the browser. No account and no database, because exam mistakes are private."
+    }
+  ]
+}
