@@ -14,3 +14,4 @@ demo-recording/voice/
 demo-recording/narration/
 demo-recording/gw-*.log
 .env.local.bak*
+out/

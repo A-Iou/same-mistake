@@ -13,6 +13,13 @@ import {
 import { cluster, diagnose } from "@/lib/analyze";
 import { load, newId, save } from "@/lib/store";
 import {
+  DEFAULT_CONFIG,
+  hasAnyKey,
+  loadConfig,
+  saveConfig,
+  type AppConfig,
+} from "@/lib/llm";
+import {
   PATTERN_LABEL,
   REASON_LABEL,
   isRealError,
@@ -48,6 +55,12 @@ export default function Page() {
     busy: false,
     error: null,
   });
+  const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
+  const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    setConfig(loadConfig());
+  }, []);
 
   useEffect(() => {
     const snapshot = load();
@@ -198,7 +211,42 @@ export default function Page() {
             .join(" · ")}
           {new Set(generatedNodes.map((n) => n.subject)).size > 2 ? " ..." : ""}
         </span>
+        <button
+          className="ghost"
+          type="button"
+          title="Model provider settings (stored in this browser only)"
+          onClick={() => setShowSettings(true)}
+        >
+          Settings
+        </button>
       </header>
+
+      {!hasAnyKey(config) && (
+        <p className="error">
+          <AlertTriangle size={14} /> No model provider configured yet. Add an API key in{" "}
+          <button
+            className="ghost"
+            type="button"
+            style={{ marginLeft: 2 }}
+            onClick={() => setShowSettings(true)}
+          >
+            Settings
+          </button>{" "}
+          — keys stay in this browser only.
+        </p>
+      )}
+
+      {showSettings && (
+        <ConfigPanel
+          config={config}
+          onSave={(next) => {
+            setConfig(next);
+            saveConfig(next);
+            setShowSettings(false);
+          }}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
 
       <div className="layout">
         <form onSubmit={submit}>
@@ -447,6 +495,67 @@ export default function Page() {
             ))
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfigPanel({
+  config,
+  onSave,
+  onClose,
+}: {
+  config: AppConfig;
+  onSave: (next: AppConfig) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<AppConfig>(config);
+  const field = (p: "primary" | "fallback", key: "baseUrl" | "model" | "apiKey") => (
+    <label className="field" style={{ marginBottom: 8 }}>
+      <span>{key === "apiKey" ? "API key" : key === "baseUrl" ? "Base URL" : "Model"}</span>
+      <input
+        type="text"
+        value={draft[p][key]}
+        onChange={(e) =>
+          setDraft({ ...draft, [p]: { ...draft[p], [key]: e.target.value } })
+        }
+      />
+    </label>
+  );
+
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h3>Model provider settings</h3>
+      <p className="meta" style={{ marginTop: 0 }}>
+        Keys are sent straight from this browser to the provider; they are stored only in this
+        browser&#39;s localStorage and never uploaded anywhere.
+      </p>
+
+      <p className="section-title" style={{ marginTop: 12 }}>
+        Primary
+      </p>
+      {field("primary", "baseUrl")}
+      {field("primary", "model")}
+      {field("primary", "apiKey")}
+
+      <p className="section-title" style={{ marginTop: 12 }}>
+        Fallback (used when primary fails)
+      </p>
+      {field("fallback", "baseUrl")}
+      {field("fallback", "model")}
+      {field("fallback", "apiKey")}
+
+      <div className="meta">
+        <button
+          className="primary"
+          type="button"
+          onClick={() => onSave(draft)}
+        >
+          Save
+        </button>
+        <button className="ghost" type="button" onClick={onClose}>
+          Cancel
+        </button>
       </div>
     </div>
   );

@@ -2,6 +2,8 @@
 
 > You think you got a pile of questions wrong. It was one thing, over and over.
 
+**Live demo:** https://a-iou.github.io/same-mistake/
+
 Students revising for a systems course collect dozens of wrong answers and learn almost nothing
 from them, because each mistake is reviewed in isolation. Same Mistake reads your mistakes
 *against each other* and names the single habit that produced several of them.
@@ -24,20 +26,33 @@ from them, because each mistake is reviewed in isolation. Same Mistake reads you
 ## Running it
 
 ```bash
-cp .env.example .env.local   # add at least PRIMARY_API_KEY
 npm install
 npm run dev                  # http://localhost:3000
 ```
 
-Any OpenAI-compatible endpoint works. Configure a second provider via the `FALLBACK_*`
-variables and it is used automatically when the primary one rate-limits or returns an empty
-completion.
+## Model provider
+
+The site is exported as a **static site** (GitHub Pages), so there is no server to hold API
+keys. Open **Settings** in the top-right corner of the page and paste an OpenAI-compatible
+provider key (base URL, model, API key — a primary and an optional fallback).
+
+Keys are stored **only in this browser's localStorage** and are sent directly from the
+browser to the provider. A fallback provider is used automatically when the primary one
+rate-limits or returns an empty completion.
+
+## Building the static site
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/same-mistake npm run build   # emits ./out
+```
+
+Copy `out/` to `docs/` and push — GitHub Pages serves `main` → `/docs`.
 
 ## Design decisions
 
-**Mistakes never leave your browser.** Everything is stored in `localStorage`; the server
-holds no database and no account system. Exam mistakes are sensitive, and a hackathon project
-has no business collecting them.
+**Mistakes never leave your browser.** Everything is stored in `localStorage`; there is no
+database, no account system and no server. Exam mistakes are sensitive, and a hackathon
+project has no business collecting them.
 
 **A failed diagnosis stays failed.** When every provider is exhausted the request returns a
 retryable error and the mistake is marked `failed` in the UI. Inventing a plausible

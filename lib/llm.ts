@@ -9,6 +9,62 @@ interface Provider {
   extraBody?: Record<string, unknown>;
 }
 
+/**
+ * The app is exported as a static site (GitHub Pages), so there is no server to
+ * hold the model keys. Providers are called straight from the browser and the
+ * configuration lives in this device's localStorage only.
+ */
+export interface ProviderConfig {
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+}
+
+export interface AppConfig {
+  primary: ProviderConfig;
+  fallback: ProviderConfig;
+}
+
+const CONFIG_KEY = "same-mistake/config-v1";
+
+export const DEFAULT_CONFIG: AppConfig = {
+  primary: {
+    baseUrl: "https://api.qnaigc.com/v1",
+    model: "qiniu/conatus-free",
+    apiKey: "",
+  },
+  fallback: {
+    baseUrl: "https://openrouter.ai/api/v1",
+    model: "nvidia/nemotron-3.5-lightning:free",
+    apiKey: "",
+  },
+};
+
+export function loadConfig(): AppConfig {
+  if (typeof window === "undefined") return DEFAULT_CONFIG;
+  try {
+    const raw = window.localStorage.getItem(CONFIG_KEY);
+    if (!raw) return DEFAULT_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<AppConfig>;
+    return {
+      primary: { ...DEFAULT_CONFIG.primary, ...(parsed.primary ?? {}) },
+      fallback: { ...DEFAULT_CONFIG.fallback, ...(parsed.fallback ?? {}) },
+    };
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
+
+export function saveConfig(config: AppConfig): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+}
+
+/** True when at least one provider has a key, so the UI can tell the user what is missing. */
+export function hasAnyKey(config: AppConfig): boolean {
+  return Boolean(config.primary.apiKey || config.fallback.apiKey);
+}
+
 /** OpenRouter free reasoning models spend 30s+ thinking; we only want the JSON. */
 function extraBody(baseUrl: string): Record<string, unknown> {
   if (!baseUrl.includes("openrouter.ai")) return {};
@@ -18,33 +74,32 @@ function extraBody(baseUrl: string): Record<string, unknown> {
 function attributionHeaders(baseUrl: string): Record<string, string> {
   if (!baseUrl.includes("openrouter.ai")) return {};
   return {
-    "HTTP-Referer": process.env.APP_PUBLIC_URL ?? "http://localhost:3000",
+    "HTTP-Referer": typeof window === "undefined" ? "http://localhost:3000" : window.location.origin,
     "X-Title": "Same Mistake",
   };
 }
 
 function providers(): Provider[] {
+  const config = loadConfig();
   const list: Provider[] = [];
-  if (process.env.PRIMARY_API_KEY) {
-    const baseUrl = process.env.PRIMARY_BASE_URL ?? "https://api.qnaigc.com/v1";
+  if (config.primary.apiKey) {
     list.push({
       name: "primary",
-      baseUrl,
-      model: process.env.PRIMARY_MODEL ?? "qiniu/conatus-free",
-      apiKey: process.env.PRIMARY_API_KEY,
-      extraHeaders: attributionHeaders(baseUrl),
-      extraBody: extraBody(baseUrl),
+      baseUrl: config.primary.baseUrl,
+      model: config.primary.model,
+      apiKey: config.primary.apiKey,
+      extraHeaders: attributionHeaders(config.primary.baseUrl),
+      extraBody: extraBody(config.primary.baseUrl),
     });
   }
-  if (process.env.FALLBACK_API_KEY) {
-    const baseUrl = process.env.FALLBACK_BASE_URL ?? "https://openrouter.ai/api/v1";
+  if (config.fallback.apiKey) {
     list.push({
       name: "fallback",
-      baseUrl,
-      model: process.env.FALLBACK_MODEL ?? "nvidia/nemotron-3.5-lightning:free",
-      apiKey: process.env.FALLBACK_API_KEY,
-      extraHeaders: attributionHeaders(baseUrl),
-      extraBody: extraBody(baseUrl),
+      baseUrl: config.fallback.baseUrl,
+      model: config.fallback.model,
+      apiKey: config.fallback.apiKey,
+      extraHeaders: attributionHeaders(config.fallback.baseUrl),
+      extraBody: extraBody(config.fallback.baseUrl),
     });
   }
   return list;
@@ -103,7 +158,9 @@ export async function completeJson<T>(
 ): Promise<T> {
   const list = providers();
   if (list.length === 0) {
-    throw new LlmUnavailableError("No model provider configured. Set PRIMARY_API_KEY.");
+    throw new LlmUnavailableError(
+      "No model provider configured. Add an API key in Settings (stored only in this browser).",
+    );
   }
 
   const problems: string[] = [];
