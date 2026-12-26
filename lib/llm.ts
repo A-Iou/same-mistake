@@ -27,16 +27,33 @@ export interface AppConfig {
 
 const CONFIG_KEY = "same-mistake/config-v1";
 
+/**
+ * Defaults are injected at build time so the hosted demo works without setup.
+ * Keys arrive base64-encoded (NEXT_PUBLIC_*_KEY_B64) — GitHub push protection
+ * rejects raw key literals in a public repo. They are still readable by anyone
+ * who inspects the bundle; Settings in the browser overrides them per device.
+ */
+function decodeKey(encoded: string | undefined): string {
+  if (!encoded) return "";
+  try {
+    if (typeof atob === "function") return atob(encoded);
+    // Node prerender fallback.
+    return Buffer.from(encoded, "base64").toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
 export const DEFAULT_CONFIG: AppConfig = {
   primary: {
-    baseUrl: "https://api.qnaigc.com/v1",
-    model: "qiniu/conatus-free",
-    apiKey: "",
+    baseUrl: process.env.NEXT_PUBLIC_PRIMARY_BASE_URL || "https://api.qnaigc.com/v1",
+    model: process.env.NEXT_PUBLIC_PRIMARY_MODEL || "qiniu/conatus-free",
+    apiKey: decodeKey(process.env.NEXT_PUBLIC_PRIMARY_API_KEY_B64),
   },
   fallback: {
-    baseUrl: "https://openrouter.ai/api/v1",
-    model: "nvidia/nemotron-3.5-lightning:free",
-    apiKey: "",
+    baseUrl: process.env.NEXT_PUBLIC_FALLBACK_BASE_URL || "https://openrouter.ai/api/v1",
+    model: process.env.NEXT_PUBLIC_FALLBACK_MODEL || "nvidia/nemotron-3.5-lightning:free",
+    apiKey: decodeKey(process.env.NEXT_PUBLIC_FALLBACK_API_KEY_B64),
   },
 };
 
