@@ -4,9 +4,13 @@
 
 **Live demo:** https://a-iou.github.io/same-mistake/
 
-Students revising for a systems course collect dozens of wrong answers and learn almost nothing
+Students revising for a Linux systems course collect dozens of wrong answers and learn almost nothing
 from them, because each mistake is reviewed in isolation. Same Mistake reads your mistakes
 *against each other* and names the single habit that produced several of them.
+
+The preset knowledge tree covers 27 topics from a real Linux systems final exam, but you can log
+questions from any subject: unfamiliar topics get their own nodes, and clustering compares
+mechanisms rather than subjects, so the same habit is caught even across courses.
 
 ## What it does
 
