@@ -33,17 +33,21 @@ npm run dev                  # http://localhost:3000
 ## Model provider
 
 The site is exported as a **static site** (GitHub Pages), so there is no server to hold API
-keys. Open **Settings** in the top-right corner of the page and paste an OpenAI-compatible
-provider key (base URL, model, API key — a primary and an optional fallback).
+keys. The hosted demo ships with build-time provider defaults (base64-encoded in the bundle)
+so it works out of the box. Open **Settings** in the top-right corner to override the base
+URL, model and API key with your own — saved only in this browser's `localStorage`.
 
-Keys are stored **only in this browser's localStorage** and are sent directly from the
-browser to the provider. A fallback provider is used automatically when the primary one
-rate-limits or returns an empty completion.
+Providers are called directly from the browser (CORS-enabled OpenAI-compatible endpoints).
+A fallback provider is used automatically when the primary one rate-limits or returns an
+empty completion.
 
 ## Building the static site
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/same-mistake npm run build   # emits ./out
+NEXT_PUBLIC_BASE_PATH=/same-mistake \
+NEXT_PUBLIC_PRIMARY_API_KEY_B64=<base64> \
+NEXT_PUBLIC_FALLBACK_API_KEY_B64=<base64> \
+npm run build   # emits ./out
 ```
 
 Copy `out/` to `docs/` and push — GitHub Pages serves `main` → `/docs`.
